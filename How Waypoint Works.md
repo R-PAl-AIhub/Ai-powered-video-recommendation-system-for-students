@@ -104,6 +104,41 @@ Expected, not tested:
 Outside the app's control: YouTube refusing caption downloads, YouTube not giving out
 watch time.
 
+## The most important problems, ranked
+
+The ranking is my judgement: how much each problem hurts a student, and how often it
+was seen. Counts come from the real playlists we checked by hand.
+
+1. **A wrong video picked with confidence (look-alike title).** Worst, because it is
+   silent: the student trusts it and watches the wrong thing. Seen: "Three-schema
+   architecture" got "Three Tier Architecture" (step 4, 5 and 7). Seen once on the
+   English database playlist.
+2. **A wrong "no video covers this" (wrong gap).** The student is told to look
+   elsewhere for something that is already in the playlist. Seen: "Need for
+   normalization" (1 of 21 topics on the Hindi playlist). Cause: step 5 reads only
+   four pieces of each video and is picky about wording.
+3. **Study ranges that start late.** The right lecture, but the first minutes of the
+   topic are missed. The most frequent problem seen: 4 of 15 matches on the Hindi
+   playlist (step 9).
+4. **Wrong words from listening.** Whisper mishears words ("closer" for "closure"),
+   and a misheard lecture can look like it is about something else. One case fixed,
+   others possible (step 2). Listening is also slow.
+5. **A messy syllabus or a bad scan.** Lines cut in the wrong place, or garbled
+   topic names from blurry photos and handwriting (steps 1 and 11). Expected, not
+   tested.
+6. **Lectures in other languages.** Matching works through English captions or
+   Whisper's English translation. A multilingual model that would use other-language
+   captions directly is unverified on real videos (step 4).
+7. **Small ranking and feedback issues.** Popular is not always good; old videos lose
+   points for age; one hasty "irrelevant" click hides a video everywhere (steps 6
+   and 12). Minor.
+8. **Not fixable here.** YouTube watch time (YouTube does not give it), the YouTube
+   API path (no key), the Docker image (never run on this PC), and the look of the
+   screens (checked as text, not by eye).
+
+Problems 1, 2 and 3 are all about step 5 and step 9, which is where the language
+model idea below would help.
+
 ## Idea under discussion: a small local language model as a third opinion
 
 Not built, not tested. Today the careful check (step 5) is picky about wording. The

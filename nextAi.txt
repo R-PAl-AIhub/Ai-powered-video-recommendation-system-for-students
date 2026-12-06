@@ -108,6 +108,8 @@ CURRENT STATE (updated at every checkpoint)
   Ollama is not installed; do not install it without asking me. Plan if I say go:
   test it first on the 60 labelled pairs (evaluation/rerank_study.py) and the three
   cached real courses; drop it if no better than the cross-encoder.
+- The ranked list of the most important problems (my wording: simple terms) is in
+  "How Waypoint Works.md", section "The most important problems, ranked".
 - If I ask for a new change: read docs/Project Map.md and docs/Progress.md first,
   then follow the RULES above.
 - Do not: call YouTube's transcript service from a script posing as a browser
