@@ -76,6 +76,8 @@ mindmap
 
 ## Where things are
 
+- Plain-English walkthrough of the whole pipeline: `How Waypoint Works.md` in the
+  project root (the technical version is [[Matching Pipeline]]).
 - Code: `backend/` (Python) and `frontend/` (React).
 - Repository: `github.com/R-PAl-AIhub/Ai-powered-video-recommendation-system-for-students`, branch `main`.
 - Not in git, on the owner's machine only: `idea.docx`, four `AI Agent Skills*.docx`
