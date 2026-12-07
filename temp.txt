@@ -1,714 +1,815 @@
 Windows PowerShell 5.1
 Copyright (C) Microsoft Corporation. All rights reserved.
 
-PS C:\Users\ratul> $Log = "D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt"
+PS C:\Users\ratul> $ProcessId = 20112
+PS C:\Users\ratul> $Previous = @{}
 PS C:\Users\ratul>
-PS C:\Users\ratul> Select-String `
->>     -Path $Log `
->>     -Pattern "offloaded 20/49|model buffer size|KV buffer size|compute buffer size|CUDA0|CPU_Mapped|CPU buffer size|CUDA_Host" `
->>     -Context 3,3
+PS C:\Users\ratul> Write-Host "Monitoring started. Now run your benchmark in the FIRST PowerShell window."
+Monitoring started. Now run your benchmark in the FIRST PowerShell window.
+PS C:\Users\ratul>
+PS C:\Users\ratul> while ($true) {
+>>     $Process = Get-Process -Id $ProcessId -ErrorAction SilentlyContinue
+>>
+>>     if (-not $Process) { break }
+>>
+>>     $Current = @{}
+>>
+>>     foreach ($Thread in $Process.Threads) {
+>>         $Id = $Thread.Id
+>>         $CpuTime = $Thread.TotalProcessorTime.TotalSeconds
+>>         $Current[$Id] = $CpuTime
+>>
+>>         if ($Previous.ContainsKey($Id)) {
+>>             $Usage = [math]::Round(($CpuTime - $Previous[$Id]) * 100, 1)
+>>
+>>             if ($Usage -gt 0) {
+>>                 Write-Host "$(Get-Date -Format 'HH:mm:ss') | Thread: $Id | CPU: $Usage%"
+>>             }
+>>         }
+>>     }
+>>
+>>     $Previous = $Current
+>>     Start-Sleep -Seconds 1
+>> }
+00:30:01 | Thread: 21156 | CPU: 82.8%
+00:30:01 | Thread: 11080 | CPU: 79.7%
+00:30:01 | Thread: 21788 | CPU: 81.2%
+00:30:01 | Thread: 484 | CPU: 81.2%
+00:30:01 | Thread: 24956 | CPU: 76.6%
+00:30:01 | Thread: 9608 | CPU: 79.7%
+00:30:01 | Thread: 1696 | CPU: 81.2%
+00:30:01 | Thread: 9312 | CPU: 78.1%
+00:30:02 | Thread: 21156 | CPU: 103.1%
+00:30:02 | Thread: 11080 | CPU: 103.1%
+00:30:02 | Thread: 21788 | CPU: 100%
+00:30:02 | Thread: 484 | CPU: 100%
+00:30:02 | Thread: 24956 | CPU: 100%
+00:30:02 | Thread: 9608 | CPU: 100%
+00:30:02 | Thread: 1696 | CPU: 100%
+00:30:02 | Thread: 9312 | CPU: 98.4%
+00:30:03 | Thread: 21156 | CPU: 100%
+00:30:03 | Thread: 20920 | CPU: 1.6%
+00:30:03 | Thread: 11080 | CPU: 103.1%
+00:30:03 | Thread: 21788 | CPU: 103.1%
+00:30:03 | Thread: 484 | CPU: 103.1%
+00:30:03 | Thread: 24956 | CPU: 101.6%
+00:30:03 | Thread: 9608 | CPU: 103.1%
+00:30:03 | Thread: 1696 | CPU: 103.1%
+00:30:03 | Thread: 9312 | CPU: 101.6%
+00:30:04 | Thread: 21156 | CPU: 103.1%
+00:30:04 | Thread: 20920 | CPU: 1.6%
+00:30:04 | Thread: 11080 | CPU: 100%
+00:30:04 | Thread: 21788 | CPU: 103.1%
+00:30:04 | Thread: 484 | CPU: 100%
+00:30:04 | Thread: 24956 | CPU: 103.1%
+00:30:04 | Thread: 9608 | CPU: 100%
+00:30:04 | Thread: 1696 | CPU: 103.1%
+00:30:04 | Thread: 9312 | CPU: 101.6%
+00:30:05 | Thread: 21156 | CPU: 104.7%
+00:30:05 | Thread: 11080 | CPU: 104.7%
+00:30:05 | Thread: 21788 | CPU: 101.6%
+00:30:05 | Thread: 484 | CPU: 103.1%
+00:30:05 | Thread: 24956 | CPU: 101.6%
+00:30:05 | Thread: 9608 | CPU: 100%
+00:30:05 | Thread: 1696 | CPU: 104.7%
+00:30:05 | Thread: 9312 | CPU: 101.6%
+00:30:06 | Thread: 21156 | CPU: 101.6%
+00:30:06 | Thread: 11080 | CPU: 103.1%
+00:30:06 | Thread: 21788 | CPU: 103.1%
+00:30:06 | Thread: 484 | CPU: 101.6%
+00:30:06 | Thread: 24956 | CPU: 103.1%
+00:30:06 | Thread: 9608 | CPU: 104.7%
+00:30:06 | Thread: 1696 | CPU: 100%
+00:30:06 | Thread: 9312 | CPU: 103.1%
+00:30:07 | Thread: 21156 | CPU: 103.1%
+00:30:07 | Thread: 11080 | CPU: 103.1%
+00:30:07 | Thread: 21788 | CPU: 101.6%
+00:30:07 | Thread: 484 | CPU: 101.6%
+00:30:07 | Thread: 24956 | CPU: 100%
+00:30:07 | Thread: 9608 | CPU: 101.6%
+00:30:07 | Thread: 1696 | CPU: 100%
+00:30:07 | Thread: 9312 | CPU: 98.4%
+00:30:08 | Thread: 21156 | CPU: 101.6%
+00:30:08 | Thread: 20920 | CPU: 1.6%
+00:30:08 | Thread: 11080 | CPU: 100%
+00:30:08 | Thread: 21788 | CPU: 100%
+00:30:08 | Thread: 484 | CPU: 101.6%
+00:30:08 | Thread: 24956 | CPU: 100%
+00:30:08 | Thread: 9608 | CPU: 100%
+00:30:08 | Thread: 1696 | CPU: 100%
+00:30:08 | Thread: 9312 | CPU: 101.6%
+00:30:09 | Thread: 21156 | CPU: 103.1%
+00:30:09 | Thread: 20920 | CPU: 1.6%
+00:30:09 | Thread: 11080 | CPU: 101.6%
+00:30:09 | Thread: 21788 | CPU: 100%
+00:30:09 | Thread: 484 | CPU: 103.1%
+00:30:09 | Thread: 24956 | CPU: 104.7%
+00:30:09 | Thread: 9608 | CPU: 101.6%
+00:30:09 | Thread: 1696 | CPU: 103.1%
+00:30:09 | Thread: 9312 | CPU: 103.1%
+00:30:10 | Thread: 21156 | CPU: 103.1%
+00:30:10 | Thread: 20920 | CPU: 1.6%
+00:30:10 | Thread: 11080 | CPU: 104.7%
+00:30:10 | Thread: 21788 | CPU: 101.6%
+00:30:10 | Thread: 484 | CPU: 103.1%
+00:30:10 | Thread: 24956 | CPU: 100%
+00:30:10 | Thread: 9608 | CPU: 101.6%
+00:30:10 | Thread: 1696 | CPU: 100%
+00:30:10 | Thread: 9312 | CPU: 101.6%
+00:30:11 | Thread: 21156 | CPU: 103.1%
+00:30:11 | Thread: 20920 | CPU: 1.6%
+00:30:11 | Thread: 11080 | CPU: 101.6%
+00:30:11 | Thread: 21788 | CPU: 100%
+00:30:11 | Thread: 484 | CPU: 101.6%
+00:30:11 | Thread: 24956 | CPU: 98.4%
+00:30:11 | Thread: 9608 | CPU: 96.9%
+00:30:11 | Thread: 1696 | CPU: 101.6%
+00:30:11 | Thread: 9312 | CPU: 103.1%
+00:30:12 | Thread: 21156 | CPU: 103.1%
+00:30:12 | Thread: 11080 | CPU: 100%
+00:30:12 | Thread: 21788 | CPU: 103.1%
+00:30:12 | Thread: 484 | CPU: 101.6%
+00:30:12 | Thread: 24956 | CPU: 100%
+00:30:12 | Thread: 9608 | CPU: 101.6%
+00:30:12 | Thread: 1696 | CPU: 101.6%
+00:30:12 | Thread: 9312 | CPU: 100%
+00:30:13 | Thread: 21156 | CPU: 101.6%
+00:30:13 | Thread: 20920 | CPU: 3.1%
+00:30:14 | Thread: 11080 | CPU: 103.1%
+00:30:14 | Thread: 21788 | CPU: 101.6%
+00:30:14 | Thread: 484 | CPU: 101.6%
+00:30:14 | Thread: 24956 | CPU: 103.1%
+00:30:14 | Thread: 9608 | CPU: 104.7%
+00:30:14 | Thread: 1696 | CPU: 103.1%
+00:30:14 | Thread: 9312 | CPU: 104.7%
+00:30:15 | Thread: 21156 | CPU: 100%
+00:30:15 | Thread: 11080 | CPU: 101.6%
+00:30:15 | Thread: 21788 | CPU: 100%
+00:30:15 | Thread: 484 | CPU: 101.6%
+00:30:15 | Thread: 24956 | CPU: 101.6%
+00:30:15 | Thread: 9608 | CPU: 96.9%
+00:30:15 | Thread: 1696 | CPU: 103.1%
+00:30:15 | Thread: 9312 | CPU: 103.1%
+00:30:16 | Thread: 21156 | CPU: 100%
+00:30:16 | Thread: 11080 | CPU: 100%
+00:30:16 | Thread: 21788 | CPU: 103.1%
+00:30:16 | Thread: 484 | CPU: 104.7%
+00:30:16 | Thread: 24956 | CPU: 101.6%
+00:30:16 | Thread: 9608 | CPU: 101.6%
+00:30:16 | Thread: 1696 | CPU: 100%
+00:30:16 | Thread: 9312 | CPU: 101.6%
+00:30:17 | Thread: 21156 | CPU: 103.1%
+00:30:17 | Thread: 11080 | CPU: 103.1%
+00:30:17 | Thread: 21788 | CPU: 103.1%
+00:30:17 | Thread: 484 | CPU: 98.4%
+00:30:17 | Thread: 24956 | CPU: 101.6%
+00:30:17 | Thread: 9608 | CPU: 101.6%
+00:30:17 | Thread: 1696 | CPU: 101.6%
+00:30:17 | Thread: 9312 | CPU: 98.4%
+00:30:18 | Thread: 21156 | CPU: 101.6%
+00:30:18 | Thread: 11080 | CPU: 101.6%
+00:30:18 | Thread: 21788 | CPU: 101.6%
+00:30:18 | Thread: 484 | CPU: 100%
+00:30:18 | Thread: 24956 | CPU: 103.1%
+00:30:18 | Thread: 9608 | CPU: 100%
+00:30:18 | Thread: 1696 | CPU: 103.1%
+00:30:18 | Thread: 9312 | CPU: 103.1%
+00:30:19 | Thread: 21156 | CPU: 100%
+00:30:19 | Thread: 11080 | CPU: 101.6%
+00:30:19 | Thread: 21788 | CPU: 101.6%
+00:30:19 | Thread: 484 | CPU: 103.1%
+00:30:19 | Thread: 24956 | CPU: 101.6%
+00:30:19 | Thread: 9608 | CPU: 101.6%
+00:30:19 | Thread: 1696 | CPU: 100%
+00:30:19 | Thread: 9312 | CPU: 101.6%
+00:30:20 | Thread: 21156 | CPU: 101.6%
+00:30:20 | Thread: 11080 | CPU: 103.1%
+00:30:20 | Thread: 21788 | CPU: 98.4%
+00:30:20 | Thread: 484 | CPU: 100%
+00:30:20 | Thread: 24956 | CPU: 103.1%
+00:30:20 | Thread: 9608 | CPU: 101.6%
+00:30:20 | Thread: 1696 | CPU: 98.4%
+00:30:20 | Thread: 9312 | CPU: 103.1%
+00:30:21 | Thread: 21156 | CPU: 101.6%
+00:30:21 | Thread: 20920 | CPU: 1.6%
+00:30:21 | Thread: 11080 | CPU: 103.1%
+00:30:21 | Thread: 21788 | CPU: 103.1%
+00:30:21 | Thread: 484 | CPU: 101.6%
+00:30:21 | Thread: 24956 | CPU: 103.1%
+00:30:21 | Thread: 9608 | CPU: 101.6%
+00:30:21 | Thread: 1696 | CPU: 103.1%
+00:30:21 | Thread: 9312 | CPU: 98.4%
+00:30:22 | Thread: 21156 | CPU: 103.1%
+00:30:22 | Thread: 11080 | CPU: 100%
+00:30:22 | Thread: 21788 | CPU: 101.6%
+00:30:22 | Thread: 484 | CPU: 100%
+00:30:22 | Thread: 24956 | CPU: 100%
+00:30:22 | Thread: 9608 | CPU: 100%
+00:30:22 | Thread: 1696 | CPU: 101.6%
+00:30:22 | Thread: 9312 | CPU: 100%
+00:30:23 | Thread: 21156 | CPU: 100%
+00:30:23 | Thread: 11080 | CPU: 100%
+00:30:23 | Thread: 21788 | CPU: 101.6%
+00:30:23 | Thread: 484 | CPU: 101.6%
+00:30:23 | Thread: 24956 | CPU: 101.6%
+00:30:23 | Thread: 9608 | CPU: 101.6%
+00:30:23 | Thread: 1696 | CPU: 101.6%
+00:30:23 | Thread: 9312 | CPU: 103.1%
+00:30:24 | Thread: 21156 | CPU: 101.6%
+00:30:24 | Thread: 3284 | CPU: 1.6%
+00:30:24 | Thread: 11080 | CPU: 101.6%
+00:30:24 | Thread: 21788 | CPU: 100%
+00:30:24 | Thread: 484 | CPU: 100%
+00:30:24 | Thread: 24956 | CPU: 98.4%
+00:30:24 | Thread: 9608 | CPU: 100%
+00:30:24 | Thread: 1696 | CPU: 100%
+00:30:24 | Thread: 9312 | CPU: 101.6%
+00:30:25 | Thread: 21156 | CPU: 101.6%
+00:30:25 | Thread: 20920 | CPU: 1.6%
+00:30:25 | Thread: 11080 | CPU: 103.1%
+00:30:25 | Thread: 21788 | CPU: 101.6%
+00:30:25 | Thread: 484 | CPU: 100%
+00:30:25 | Thread: 24956 | CPU: 101.6%
+00:30:25 | Thread: 9608 | CPU: 101.6%
+00:30:25 | Thread: 1696 | CPU: 101.6%
+00:30:25 | Thread: 9312 | CPU: 101.6%
+00:30:26 | Thread: 21156 | CPU: 104.7%
+00:30:26 | Thread: 11080 | CPU: 101.6%
+00:30:26 | Thread: 21788 | CPU: 103.1%
+00:30:26 | Thread: 484 | CPU: 100%
+00:30:26 | Thread: 24956 | CPU: 101.6%
+00:30:26 | Thread: 9608 | CPU: 100%
+00:30:26 | Thread: 1696 | CPU: 103.1%
+00:30:26 | Thread: 9312 | CPU: 103.1%
+00:30:27 | Thread: 21156 | CPU: 103.1%
+00:30:27 | Thread: 20920 | CPU: 1.6%
+00:30:27 | Thread: 11080 | CPU: 104.7%
+00:30:27 | Thread: 21788 | CPU: 101.6%
+00:30:27 | Thread: 484 | CPU: 104.7%
+00:30:27 | Thread: 24956 | CPU: 104.7%
+00:30:27 | Thread: 9608 | CPU: 103.1%
+00:30:27 | Thread: 1696 | CPU: 103.1%
+00:30:27 | Thread: 9312 | CPU: 104.7%
+00:30:28 | Thread: 21156 | CPU: 104.7%
+00:30:28 | Thread: 23544 | CPU: 1.6%
+00:30:28 | Thread: 11080 | CPU: 103.1%
+00:30:28 | Thread: 21788 | CPU: 101.6%
+00:30:28 | Thread: 484 | CPU: 100%
+00:30:28 | Thread: 24956 | CPU: 101.6%
+00:30:28 | Thread: 9608 | CPU: 101.6%
+00:30:28 | Thread: 1696 | CPU: 100%
+00:30:28 | Thread: 9312 | CPU: 98.4%
+00:30:29 | Thread: 21156 | CPU: 100%
+00:30:29 | Thread: 23544 | CPU: 1.6%
+00:30:29 | Thread: 11080 | CPU: 100%
+00:30:29 | Thread: 21788 | CPU: 100%
+00:30:29 | Thread: 484 | CPU: 101.6%
+00:30:29 | Thread: 24956 | CPU: 101.6%
+00:30:29 | Thread: 9608 | CPU: 103.1%
+00:30:29 | Thread: 1696 | CPU: 103.1%
+00:30:29 | Thread: 9312 | CPU: 101.6%
+00:30:30 | Thread: 21156 | CPU: 103.1%
+00:30:30 | Thread: 20920 | CPU: 1.6%
+00:30:30 | Thread: 11080 | CPU: 103.1%
+00:30:30 | Thread: 21788 | CPU: 104.7%
+00:30:30 | Thread: 484 | CPU: 104.7%
+00:30:30 | Thread: 24956 | CPU: 104.7%
+00:30:30 | Thread: 9608 | CPU: 103.1%
+00:30:30 | Thread: 1696 | CPU: 103.1%
+00:30:30 | Thread: 9312 | CPU: 103.1%
+00:30:31 | Thread: 21156 | CPU: 101.6%
+00:30:31 | Thread: 20920 | CPU: 1.6%
+00:30:31 | Thread: 11080 | CPU: 103.1%
+00:30:31 | Thread: 21788 | CPU: 100%
+00:30:31 | Thread: 484 | CPU: 101.6%
+00:30:31 | Thread: 24956 | CPU: 100%
+00:30:31 | Thread: 9608 | CPU: 101.6%
+00:30:31 | Thread: 1696 | CPU: 103.1%
+00:30:31 | Thread: 9312 | CPU: 103.1%
+00:30:32 | Thread: 21156 | CPU: 103.1%
+00:30:32 | Thread: 20920 | CPU: 1.6%
+00:30:32 | Thread: 11080 | CPU: 104.7%
+00:30:32 | Thread: 21788 | CPU: 104.7%
+00:30:32 | Thread: 484 | CPU: 104.7%
+00:30:32 | Thread: 24956 | CPU: 104.7%
+00:30:32 | Thread: 9608 | CPU: 103.1%
+00:30:32 | Thread: 1696 | CPU: 103.1%
+00:30:32 | Thread: 9312 | CPU: 101.6%
+00:30:33 | Thread: 21156 | CPU: 101.6%
+00:30:33 | Thread: 20920 | CPU: 1.6%
+00:30:33 | Thread: 11080 | CPU: 103.1%
+00:30:33 | Thread: 21788 | CPU: 101.6%
+00:30:33 | Thread: 484 | CPU: 103.1%
+00:30:33 | Thread: 24956 | CPU: 103.1%
+00:30:33 | Thread: 9608 | CPU: 103.1%
+00:30:33 | Thread: 1696 | CPU: 101.6%
+00:30:33 | Thread: 9312 | CPU: 104.7%
+00:30:34 | Thread: 21156 | CPU: 103.1%
+00:30:34 | Thread: 20920 | CPU: 1.6%
+00:30:34 | Thread: 11080 | CPU: 103.1%
+00:30:34 | Thread: 21788 | CPU: 103.1%
+00:30:34 | Thread: 484 | CPU: 101.6%
+00:30:34 | Thread: 24956 | CPU: 101.6%
+00:30:34 | Thread: 9608 | CPU: 101.6%
+00:30:34 | Thread: 1696 | CPU: 104.7%
+00:30:34 | Thread: 9312 | CPU: 100%
+00:30:35 | Thread: 21156 | CPU: 103.1%
+00:30:35 | Thread: 20920 | CPU: 1.6%
+00:30:35 | Thread: 23544 | CPU: 1.6%
+00:30:35 | Thread: 11080 | CPU: 101.6%
+00:30:35 | Thread: 21788 | CPU: 98.4%
+00:30:35 | Thread: 484 | CPU: 103.1%
+00:30:35 | Thread: 24956 | CPU: 104.7%
+00:30:35 | Thread: 9608 | CPU: 103.1%
+00:30:35 | Thread: 1696 | CPU: 101.6%
+00:30:35 | Thread: 9312 | CPU: 103.1%
+00:30:36 | Thread: 21156 | CPU: 100%
+00:30:36 | Thread: 11080 | CPU: 101.6%
+00:30:36 | Thread: 21788 | CPU: 104.7%
+00:30:36 | Thread: 484 | CPU: 104.7%
+00:30:36 | Thread: 24956 | CPU: 101.6%
+00:30:36 | Thread: 9608 | CPU: 100%
+00:30:36 | Thread: 1696 | CPU: 103.1%
+00:30:36 | Thread: 9312 | CPU: 103.1%
+00:30:37 | Thread: 21156 | CPU: 98.4%
+00:30:37 | Thread: 11080 | CPU: 100%
+00:30:37 | Thread: 21788 | CPU: 101.6%
+00:30:37 | Thread: 484 | CPU: 100%
+00:30:37 | Thread: 24956 | CPU: 101.6%
+00:30:37 | Thread: 9608 | CPU: 103.1%
+00:30:37 | Thread: 1696 | CPU: 96.9%
+00:30:37 | Thread: 9312 | CPU: 103.1%
+00:30:38 | Thread: 21156 | CPU: 103.1%
+00:30:38 | Thread: 11080 | CPU: 101.6%
+00:30:38 | Thread: 21788 | CPU: 100%
+00:30:38 | Thread: 484 | CPU: 101.6%
+00:30:38 | Thread: 24956 | CPU: 100%
+00:30:38 | Thread: 9608 | CPU: 100%
+00:30:38 | Thread: 1696 | CPU: 100%
+00:30:38 | Thread: 9312 | CPU: 101.6%
+00:30:39 | Thread: 21156 | CPU: 103.1%
+00:30:39 | Thread: 11080 | CPU: 103.1%
+00:30:39 | Thread: 21788 | CPU: 103.1%
+00:30:39 | Thread: 484 | CPU: 104.7%
+00:30:39 | Thread: 24956 | CPU: 104.7%
+00:30:39 | Thread: 9608 | CPU: 104.7%
+00:30:39 | Thread: 1696 | CPU: 100%
+00:30:39 | Thread: 9312 | CPU: 103.1%
+00:30:40 | Thread: 21156 | CPU: 103.1%
+00:30:40 | Thread: 20920 | CPU: 3.1%
+00:30:40 | Thread: 11080 | CPU: 101.6%
+00:30:40 | Thread: 21788 | CPU: 103.1%
+00:30:40 | Thread: 484 | CPU: 101.6%
+00:30:40 | Thread: 24956 | CPU: 101.6%
+00:30:40 | Thread: 9608 | CPU: 103.1%
+00:30:40 | Thread: 1696 | CPU: 103.1%
+00:30:40 | Thread: 9312 | CPU: 98.4%
+00:30:41 | Thread: 21156 | CPU: 103.1%
+00:30:41 | Thread: 11080 | CPU: 103.1%
+00:30:41 | Thread: 21788 | CPU: 104.7%
+00:30:41 | Thread: 484 | CPU: 103.1%
+00:30:41 | Thread: 24956 | CPU: 104.7%
+00:30:41 | Thread: 9608 | CPU: 103.1%
+00:30:41 | Thread: 1696 | CPU: 101.6%
+00:30:41 | Thread: 9312 | CPU: 103.1%
+00:30:41 | Thread: 8020 | CPU: 1.6%
+00:30:42 | Thread: 21156 | CPU: 95.3%
+00:30:42 | Thread: 11080 | CPU: 89.1%
+00:30:42 | Thread: 21788 | CPU: 93.8%
+00:30:42 | Thread: 484 | CPU: 95.3%
+00:30:42 | Thread: 24956 | CPU: 93.8%
+00:30:42 | Thread: 9608 | CPU: 93.8%
+00:30:42 | Thread: 1696 | CPU: 92.2%
+00:30:42 | Thread: 9312 | CPU: 92.2%
+00:30:43 | Thread: 21156 | CPU: 103.1%
+00:30:43 | Thread: 20920 | CPU: 1.6%
+00:30:43 | Thread: 11080 | CPU: 100%
+00:30:43 | Thread: 21788 | CPU: 103.1%
+00:30:43 | Thread: 484 | CPU: 98.4%
+00:30:43 | Thread: 24956 | CPU: 98.4%
+00:30:43 | Thread: 9608 | CPU: 100%
+00:30:43 | Thread: 1696 | CPU: 101.6%
+00:30:43 | Thread: 9312 | CPU: 103.1%
+00:30:44 | Thread: 21156 | CPU: 106.2%
+00:30:44 | Thread: 20920 | CPU: 1.6%
+00:30:44 | Thread: 11080 | CPU: 103.1%
+00:30:44 | Thread: 21788 | CPU: 104.7%
+00:30:44 | Thread: 484 | CPU: 104.7%
+00:30:44 | Thread: 24956 | CPU: 104.7%
+00:30:44 | Thread: 9608 | CPU: 106.2%
+00:30:44 | Thread: 1696 | CPU: 104.7%
+00:30:44 | Thread: 9312 | CPU: 103.1%
+00:30:44 | Thread: 8020 | CPU: 1.6%
+00:30:45 | Thread: 21156 | CPU: 100%
+00:30:45 | Thread: 11080 | CPU: 100%
+00:30:45 | Thread: 21788 | CPU: 101.6%
+00:30:45 | Thread: 484 | CPU: 100%
+00:30:45 | Thread: 24956 | CPU: 101.6%
+00:30:45 | Thread: 9608 | CPU: 101.6%
+00:30:45 | Thread: 1696 | CPU: 96.9%
+00:30:45 | Thread: 9312 | CPU: 100%
+00:30:47 | Thread: 21156 | CPU: 100%
+00:30:47 | Thread: 11080 | CPU: 101.6%
+00:30:47 | Thread: 21788 | CPU: 98.4%
+00:30:47 | Thread: 484 | CPU: 103.1%
+00:30:47 | Thread: 24956 | CPU: 103.1%
+00:30:47 | Thread: 9608 | CPU: 101.6%
+00:30:47 | Thread: 1696 | CPU: 100%
+00:30:47 | Thread: 9312 | CPU: 98.4%
+00:30:48 | Thread: 21156 | CPU: 101.6%
+00:30:48 | Thread: 11080 | CPU: 100%
+00:30:48 | Thread: 21788 | CPU: 103.1%
+00:30:48 | Thread: 484 | CPU: 98.4%
+00:30:48 | Thread: 24956 | CPU: 100%
+00:30:48 | Thread: 9608 | CPU: 103.1%
+00:30:48 | Thread: 1696 | CPU: 100%
+00:30:48 | Thread: 9312 | CPU: 101.6%
+00:30:49 | Thread: 21156 | CPU: 100%
+00:30:49 | Thread: 23544 | CPU: 1.6%
+00:30:49 | Thread: 11080 | CPU: 98.4%
+00:30:49 | Thread: 21788 | CPU: 100%
+00:30:49 | Thread: 484 | CPU: 100%
+00:30:49 | Thread: 24956 | CPU: 101.6%
+00:30:49 | Thread: 9608 | CPU: 101.6%
+00:30:49 | Thread: 1696 | CPU: 98.4%
+00:30:49 | Thread: 9312 | CPU: 100%
+00:30:50 | Thread: 21156 | CPU: 101.6%
+00:30:50 | Thread: 11080 | CPU: 101.6%
+00:30:50 | Thread: 21788 | CPU: 98.4%
+00:30:50 | Thread: 484 | CPU: 103.1%
+00:30:50 | Thread: 24956 | CPU: 101.6%
+00:30:50 | Thread: 9608 | CPU: 101.6%
+00:30:50 | Thread: 1696 | CPU: 101.6%
+00:30:50 | Thread: 9312 | CPU: 101.6%
+00:30:51 | Thread: 21156 | CPU: 101.6%
+00:30:51 | Thread: 11080 | CPU: 101.6%
+00:30:51 | Thread: 21788 | CPU: 103.1%
+00:30:51 | Thread: 484 | CPU: 101.6%
+00:30:51 | Thread: 24956 | CPU: 101.6%
+00:30:51 | Thread: 9608 | CPU: 100%
+00:30:51 | Thread: 1696 | CPU: 101.6%
+00:30:51 | Thread: 9312 | CPU: 101.6%
+00:30:52 | Thread: 21156 | CPU: 100%
+00:30:52 | Thread: 20920 | CPU: 1.6%
+00:30:52 | Thread: 11080 | CPU: 95.3%
+00:30:52 | Thread: 21788 | CPU: 93.8%
+00:30:52 | Thread: 484 | CPU: 95.3%
+00:30:52 | Thread: 24956 | CPU: 95.3%
+00:30:52 | Thread: 9608 | CPU: 89.1%
+00:30:52 | Thread: 1696 | CPU: 96.9%
+00:30:52 | Thread: 9312 | CPU: 98.4%
+00:30:53 | Thread: 21156 | CPU: 103.1%
+00:30:53 | Thread: 20920 | CPU: 3.1%
+00:30:53 | Thread: 23544 | CPU: 1.6%
+00:30:53 | Thread: 11080 | CPU: 100%
+00:30:53 | Thread: 21788 | CPU: 98.4%
+00:30:53 | Thread: 484 | CPU: 101.6%
+00:30:53 | Thread: 24956 | CPU: 98.4%
+00:30:53 | Thread: 9608 | CPU: 101.6%
+00:30:53 | Thread: 1696 | CPU: 98.4%
+00:30:53 | Thread: 9312 | CPU: 101.6%
+00:30:54 | Thread: 21156 | CPU: 100%
+00:30:54 | Thread: 11080 | CPU: 101.6%
+00:30:54 | Thread: 21788 | CPU: 101.6%
+00:30:54 | Thread: 484 | CPU: 101.6%
+00:30:54 | Thread: 24956 | CPU: 100%
+00:30:54 | Thread: 9608 | CPU: 100%
+00:30:54 | Thread: 1696 | CPU: 101.6%
+00:30:54 | Thread: 9312 | CPU: 101.6%
+00:30:55 | Thread: 21156 | CPU: 103.1%
+00:30:55 | Thread: 20920 | CPU: 3.1%
+00:30:55 | Thread: 11080 | CPU: 103.1%
+00:30:55 | Thread: 21788 | CPU: 103.1%
+00:30:55 | Thread: 484 | CPU: 100%
+00:30:55 | Thread: 24956 | CPU: 103.1%
+00:30:55 | Thread: 9608 | CPU: 104.7%
+00:30:55 | Thread: 1696 | CPU: 104.7%
+00:30:55 | Thread: 9312 | CPU: 104.7%
+00:30:56 | Thread: 21156 | CPU: 103.1%
+00:30:56 | Thread: 11080 | CPU: 101.6%
+00:30:56 | Thread: 21788 | CPU: 101.6%
+00:30:56 | Thread: 484 | CPU: 103.1%
+00:30:56 | Thread: 24956 | CPU: 103.1%
+00:30:56 | Thread: 9608 | CPU: 103.1%
+00:30:56 | Thread: 1696 | CPU: 103.1%
+00:30:56 | Thread: 9312 | CPU: 101.6%
+00:30:57 | Thread: 21156 | CPU: 103.1%
+00:30:57 | Thread: 11080 | CPU: 103.1%
+00:30:57 | Thread: 21788 | CPU: 103.1%
+00:30:57 | Thread: 484 | CPU: 101.6%
+00:30:57 | Thread: 24956 | CPU: 101.6%
+00:30:57 | Thread: 9608 | CPU: 100%
+00:30:57 | Thread: 1696 | CPU: 100%
+00:30:57 | Thread: 9312 | CPU: 100%
+00:30:58 | Thread: 21156 | CPU: 98.4%
+00:30:58 | Thread: 11080 | CPU: 101.6%
+00:30:58 | Thread: 21788 | CPU: 101.6%
+00:30:58 | Thread: 484 | CPU: 103.1%
+00:30:58 | Thread: 24956 | CPU: 103.1%
+00:30:58 | Thread: 9608 | CPU: 103.1%
+00:30:58 | Thread: 1696 | CPU: 103.1%
+00:30:58 | Thread: 9312 | CPU: 103.1%
+00:30:59 | Thread: 21156 | CPU: 103.1%
+00:30:59 | Thread: 20920 | CPU: 1.6%
+00:30:59 | Thread: 11080 | CPU: 101.6%
+00:30:59 | Thread: 21788 | CPU: 101.6%
+00:30:59 | Thread: 484 | CPU: 103.1%
+00:30:59 | Thread: 24956 | CPU: 104.7%
+00:30:59 | Thread: 9608 | CPU: 101.6%
+00:30:59 | Thread: 1696 | CPU: 100%
+00:30:59 | Thread: 9312 | CPU: 101.6%
+00:31:00 | Thread: 21156 | CPU: 104.7%
+00:31:00 | Thread: 20920 | CPU: 3.1%
+00:31:00 | Thread: 11080 | CPU: 98.4%
+00:31:00 | Thread: 21788 | CPU: 101.6%
+00:31:00 | Thread: 484 | CPU: 103.1%
+00:31:00 | Thread: 24956 | CPU: 103.1%
+00:31:00 | Thread: 9608 | CPU: 103.1%
+00:31:00 | Thread: 1696 | CPU: 104.7%
+00:31:00 | Thread: 9312 | CPU: 104.7%
+00:31:01 | Thread: 21156 | CPU: 101.6%
+00:31:01 | Thread: 20920 | CPU: 1.6%
+00:31:01 | Thread: 23544 | CPU: 1.6%
+00:31:01 | Thread: 11080 | CPU: 100%
+00:31:01 | Thread: 21788 | CPU: 98.4%
+00:31:01 | Thread: 484 | CPU: 101.6%
+00:31:01 | Thread: 24956 | CPU: 100%
+00:31:01 | Thread: 9608 | CPU: 101.6%
+00:31:01 | Thread: 1696 | CPU: 101.6%
+00:31:01 | Thread: 9312 | CPU: 98.4%
+00:31:02 | Thread: 21156 | CPU: 100%
+00:31:02 | Thread: 11080 | CPU: 100%
+00:31:02 | Thread: 21788 | CPU: 98.4%
+00:31:02 | Thread: 484 | CPU: 96.9%
+00:31:02 | Thread: 24956 | CPU: 100%
+00:31:02 | Thread: 9608 | CPU: 100%
+00:31:02 | Thread: 1696 | CPU: 100%
+00:31:02 | Thread: 9312 | CPU: 96.9%
+00:31:03 | Thread: 21156 | CPU: 100%
+00:31:03 | Thread: 20920 | CPU: 1.6%
+00:31:03 | Thread: 23544 | CPU: 1.6%
+00:31:03 | Thread: 11080 | CPU: 101.6%
+00:31:03 | Thread: 21788 | CPU: 104.7%
+00:31:03 | Thread: 484 | CPU: 100%
+00:31:03 | Thread: 24956 | CPU: 101.6%
+00:31:03 | Thread: 9608 | CPU: 101.6%
+00:31:03 | Thread: 1696 | CPU: 98.4%
+00:31:03 | Thread: 9312 | CPU: 101.6%
+00:31:04 | Thread: 21156 | CPU: 100%
+00:31:04 | Thread: 20920 | CPU: 1.6%
+00:31:04 | Thread: 11080 | CPU: 101.6%
+00:31:04 | Thread: 21788 | CPU: 101.6%
+00:31:04 | Thread: 484 | CPU: 98.4%
+00:31:04 | Thread: 24956 | CPU: 100%
+00:31:04 | Thread: 9608 | CPU: 100%
+00:31:04 | Thread: 1696 | CPU: 100%
+00:31:04 | Thread: 9312 | CPU: 103.1%
+00:31:05 | Thread: 21156 | CPU: 101.6%
+00:31:05 | Thread: 23544 | CPU: 1.6%
+00:31:05 | Thread: 11080 | CPU: 100%
+00:31:05 | Thread: 21788 | CPU: 98.4%
+00:31:05 | Thread: 484 | CPU: 101.6%
+00:31:05 | Thread: 24956 | CPU: 100%
+00:31:05 | Thread: 9608 | CPU: 103.1%
+00:31:05 | Thread: 1696 | CPU: 98.4%
+00:31:05 | Thread: 9312 | CPU: 98.4%
+00:31:05 | Thread: 8020 | CPU: 1.6%
+00:31:06 | Thread: 21156 | CPU: 104.7%
+00:31:06 | Thread: 11080 | CPU: 103.1%
+00:31:06 | Thread: 21788 | CPU: 103.1%
+00:31:06 | Thread: 484 | CPU: 101.6%
+00:31:06 | Thread: 24956 | CPU: 103.1%
+00:31:06 | Thread: 9608 | CPU: 103.1%
+00:31:06 | Thread: 1696 | CPU: 100%
+00:31:06 | Thread: 9312 | CPU: 103.1%
+00:31:07 | Thread: 21156 | CPU: 101.6%
+00:31:07 | Thread: 20920 | CPU: 1.6%
+00:31:07 | Thread: 11080 | CPU: 101.6%
+00:31:07 | Thread: 21788 | CPU: 103.1%
+00:31:07 | Thread: 484 | CPU: 103.1%
+00:31:07 | Thread: 24956 | CPU: 101.6%
+00:31:07 | Thread: 9608 | CPU: 101.6%
+00:31:07 | Thread: 1696 | CPU: 101.6%
+00:31:07 | Thread: 9312 | CPU: 103.1%
+00:31:08 | Thread: 21156 | CPU: 101.6%
+00:31:08 | Thread: 11080 | CPU: 103.1%
+00:31:08 | Thread: 21788 | CPU: 101.6%
+00:31:08 | Thread: 484 | CPU: 98.4%
+00:31:08 | Thread: 24956 | CPU: 103.1%
+00:31:08 | Thread: 9608 | CPU: 101.6%
+00:31:08 | Thread: 1696 | CPU: 103.1%
+00:31:08 | Thread: 9312 | CPU: 103.1%
+00:31:09 | Thread: 21156 | CPU: 101.6%
+00:31:09 | Thread: 11080 | CPU: 100%
+00:31:09 | Thread: 21788 | CPU: 101.6%
+00:31:09 | Thread: 484 | CPU: 98.4%
+00:31:09 | Thread: 24956 | CPU: 101.6%
+00:31:09 | Thread: 9608 | CPU: 98.4%
+00:31:09 | Thread: 1696 | CPU: 100%
+00:31:09 | Thread: 9312 | CPU: 101.6%
+00:31:10 | Thread: 21156 | CPU: 104.7%
+00:31:10 | Thread: 11080 | CPU: 103.1%
+00:31:10 | Thread: 21788 | CPU: 101.6%
+00:31:10 | Thread: 484 | CPU: 101.6%
+00:31:10 | Thread: 24956 | CPU: 101.6%
+00:31:10 | Thread: 9608 | CPU: 103.1%
+00:31:10 | Thread: 1696 | CPU: 103.1%
+00:31:10 | Thread: 9312 | CPU: 103.1%
+00:31:11 | Thread: 21156 | CPU: 101.6%
+00:31:11 | Thread: 23544 | CPU: 3.1%
+00:31:11 | Thread: 11080 | CPU: 103.1%
+00:31:11 | Thread: 21788 | CPU: 103.1%
+00:31:11 | Thread: 484 | CPU: 103.1%
+00:31:11 | Thread: 24956 | CPU: 101.6%
+00:31:11 | Thread: 9608 | CPU: 104.7%
+00:31:11 | Thread: 1696 | CPU: 104.7%
+00:31:11 | Thread: 9312 | CPU: 103.1%
+00:31:12 | Thread: 21156 | CPU: 100%
+00:31:12 | Thread: 11080 | CPU: 96.9%
+00:31:12 | Thread: 21788 | CPU: 101.6%
+00:31:12 | Thread: 484 | CPU: 101.6%
+00:31:12 | Thread: 24956 | CPU: 98.4%
+00:31:12 | Thread: 9608 | CPU: 100%
+00:31:12 | Thread: 1696 | CPU: 96.9%
+00:31:12 | Thread: 9312 | CPU: 100%
+00:31:13 | Thread: 21156 | CPU: 100%
+00:31:13 | Thread: 20920 | CPU: 1.6%
+00:31:13 | Thread: 11080 | CPU: 96.9%
+00:31:13 | Thread: 21788 | CPU: 96.9%
+00:31:13 | Thread: 484 | CPU: 96.9%
+00:31:13 | Thread: 24956 | CPU: 100%
+00:31:13 | Thread: 9608 | CPU: 96.9%
+00:31:13 | Thread: 1696 | CPU: 98.4%
+00:31:13 | Thread: 9312 | CPU: 96.9%
+00:31:14 | Thread: 21156 | CPU: 98.4%
+00:31:14 | Thread: 11080 | CPU: 101.6%
+00:31:14 | Thread: 21788 | CPU: 100%
+00:31:14 | Thread: 484 | CPU: 100%
+00:31:14 | Thread: 24956 | CPU: 100%
+00:31:14 | Thread: 9608 | CPU: 101.6%
+00:31:14 | Thread: 1696 | CPU: 101.6%
+00:31:14 | Thread: 9312 | CPU: 101.6%
+00:31:15 | Thread: 21156 | CPU: 101.6%
+00:31:15 | Thread: 11080 | CPU: 100%
+00:31:15 | Thread: 21788 | CPU: 101.6%
+00:31:15 | Thread: 484 | CPU: 101.6%
+00:31:15 | Thread: 24956 | CPU: 101.6%
+00:31:15 | Thread: 9608 | CPU: 101.6%
+00:31:15 | Thread: 1696 | CPU: 103.1%
+00:31:15 | Thread: 9312 | CPU: 103.1%
+00:31:15 | Thread: 8020 | CPU: 1.6%
+00:31:16 | Thread: 21156 | CPU: 103.1%
+00:31:16 | Thread: 3284 | CPU: 1.6%
+00:31:16 | Thread: 11080 | CPU: 101.6%
+00:31:16 | Thread: 21788 | CPU: 100%
+00:31:16 | Thread: 484 | CPU: 103.1%
+00:31:16 | Thread: 24956 | CPU: 103.1%
+00:31:16 | Thread: 9608 | CPU: 104.7%
+00:31:16 | Thread: 1696 | CPU: 104.7%
+00:31:16 | Thread: 9312 | CPU: 103.1%
+00:31:16 | Thread: 23816 | CPU: 1.6%
+00:31:16 | Thread: 8020 | CPU: 1.6%
+00:31:17 | Thread: 21156 | CPU: 104.7%
+00:31:17 | Thread: 11080 | CPU: 101.6%
+00:31:17 | Thread: 21788 | CPU: 103.1%
+00:31:18 | Thread: 484 | CPU: 101.6%
+00:31:18 | Thread: 24956 | CPU: 101.6%
+00:31:18 | Thread: 9608 | CPU: 103.1%
+00:31:18 | Thread: 1696 | CPU: 103.1%
+00:31:18 | Thread: 9312 | CPU: 103.1%
+00:31:19 | Thread: 21156 | CPU: 103.1%
+00:31:19 | Thread: 11080 | CPU: 103.1%
+00:31:19 | Thread: 21788 | CPU: 101.6%
+00:31:19 | Thread: 484 | CPU: 103.1%
+00:31:19 | Thread: 24956 | CPU: 101.6%
+00:31:19 | Thread: 9608 | CPU: 101.6%
+00:31:19 | Thread: 1696 | CPU: 101.6%
+00:31:19 | Thread: 9312 | CPU: 101.6%
+00:31:20 | Thread: 21156 | CPU: 101.6%
+00:31:20 | Thread: 11080 | CPU: 103.1%
+00:31:20 | Thread: 21788 | CPU: 103.1%
+00:31:20 | Thread: 484 | CPU: 101.6%
+00:31:20 | Thread: 24956 | CPU: 103.1%
+00:31:20 | Thread: 9608 | CPU: 103.1%
+00:31:20 | Thread: 1696 | CPU: 104.7%
+00:31:20 | Thread: 9312 | CPU: 104.7%
+00:31:21 | Thread: 21156 | CPU: 103.1%
+00:31:21 | Thread: 11080 | CPU: 101.6%
+00:31:21 | Thread: 21788 | CPU: 103.1%
+00:31:21 | Thread: 484 | CPU: 103.1%
+00:31:21 | Thread: 24956 | CPU: 103.1%
+00:31:21 | Thread: 9608 | CPU: 103.1%
+00:31:21 | Thread: 1696 | CPU: 100%
+00:31:21 | Thread: 9312 | CPU: 100%
+00:31:22 | Thread: 21156 | CPU: 98.4%
+00:31:22 | Thread: 11080 | CPU: 101.6%
+00:31:22 | Thread: 21788 | CPU: 101.6%
+00:31:22 | Thread: 484 | CPU: 101.6%
+00:31:22 | Thread: 24956 | CPU: 100%
+00:31:22 | Thread: 9608 | CPU: 101.6%
+00:31:22 | Thread: 1696 | CPU: 101.6%
+00:31:22 | Thread: 9312 | CPU: 101.6%
+00:31:23 | Thread: 21156 | CPU: 101.6%
+00:31:23 | Thread: 23544 | CPU: 1.6%
+00:31:23 | Thread: 11080 | CPU: 100%
+00:31:23 | Thread: 21788 | CPU: 100%
+00:31:23 | Thread: 484 | CPU: 96.9%
+00:31:23 | Thread: 24956 | CPU: 101.6%
+00:31:23 | Thread: 9608 | CPU: 100%
+00:31:23 | Thread: 1696 | CPU: 96.9%
+00:31:23 | Thread: 9312 | CPU: 100%
+00:31:24 | Thread: 21156 | CPU: 103.1%
+00:31:24 | Thread: 20920 | CPU: 1.6%
+00:31:24 | Thread: 11080 | CPU: 101.6%
+00:31:24 | Thread: 21788 | CPU: 100%
+00:31:24 | Thread: 484 | CPU: 103.1%
+00:31:24 | Thread: 24956 | CPU: 101.6%
+00:31:24 | Thread: 9608 | CPU: 101.6%
+00:31:24 | Thread: 1696 | CPU: 101.6%
+00:31:24 | Thread: 9312 | CPU: 101.6%
+00:31:24 | Thread: 8020 | CPU: 1.6%
+00:31:25 | Thread: 21156 | CPU: 40.6%
+00:31:25 | Thread: 23544 | CPU: 1.6%
+00:31:25 | Thread: 11080 | CPU: 56.2%
+00:31:25 | Thread: 21788 | CPU: 54.7%
+00:31:25 | Thread: 484 | CPU: 54.7%
+00:31:25 | Thread: 24956 | CPU: 54.7%
+00:31:25 | Thread: 9608 | CPU: 54.7%
+00:31:25 | Thread: 1696 | CPU: 51.6%
+00:31:25 | Thread: 9312 | CPU: 54.7%
+00:31:28 | Thread: 23544 | CPU: 1.6%
+00:31:35 | Thread: 23544 | CPU: 1.6%
+00:31:36 | Thread: 3284 | CPU: 1.6%
+00:31:36 | Thread: 23544 | CPU: 1.6%
+00:31:37 | Thread: 8020 | CPU: 1.6%
+00:31:40 | Thread: 8020 | CPU: 1.6%
+00:31:46 | Thread: 8020 | CPU: 1.6%
+00:31:53 | Thread: 3284 | CPU: 1.6%
+00:31:53 | Thread: 8020 | CPU: 1.6%
+00:31:59 | Thread: 23544 | CPU: 1.6%
+00:32:03 | Thread: 3284 | CPU: 1.6%
+PS C:\Users\ratul>Windows PowerShell 5.1
+Copyright (C) Microsoft Corporation. All rights reserved.
 
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:2:0.00.723.824 I cmn
-common_param: common_params_print_info: build 13045 (330e9e899) with Clang
-22.1.8 for Windows x86_64
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3:0.00.723.830 I cmn
-common_param: common_params_print_info: verbosity = 2147483647 (adjust
-with the `-lv N` CLI arg)
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4:0.00.723.833 I cmn
-common_param: device_info:
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:5:0.00.802.675 I cmn
-common_param:   - CUDA0   : NVIDIA GeForce RTX 4050 Laptop GPU (6140 MiB,
-5080 MiB free)
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6:0.00.802.686 I cmn
-common_param:   - CPU     : AMD Ryzen 7 7435HS
- (24260 MiB, 14319 MiB free)
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:7:0.00.802.754 I cmn
-common_param: system_info: n_threads = 8 (n_threads_batch = 8) / 16 | CUDA
-: ARCHS = 750,800,860,890,900,1030,1200,1210 | USE_GRAPHS = 1 | FA_QUANTS
-= q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | NATIVE_FP8 = 1 |
-CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 |
-BMI2 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 |
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:8:0.00.802.759 I srv
-server_prepa: n_parallel is set to auto, using n_parallel = 4 and
-kv_unified = true
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:32:0.00.820.284 I srv
-load_model: loading model 'google/gemma-4-12B-it-qat-q4_0-gguf'
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:33:0.00.820.285 I srv
-load_model: local path 'D:\AI-Workbench\cache\huggingface\hub\models--googl
-e--gemma-4-12B-it-qat-q4_0-gguf\snapshots\29d097773436b69ff9feafd636ab4cf87
-3786537\gemma-4-12b-it-qat-q4_0.gguf'
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:34:0.00.837.821 I srv
-load_model: [mtmd] estimated worst-case memory usage of mmproj is 334.48
-MiB (took 17.50 ms)
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:35:0.00.837.828 D srv
-load_model: [mtmd] adding 326.86 MiB to fit_params_target for device CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:36:0.00.837.830 D srv
-load_model: [mtmd] adding 7.62 MiB to fit_params_target for device CPU
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:37:0.00.837.850 I cmn
-common_fit_a: fitting params to device memory ...
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:38:0.00.837.851 I cmn
-common_fit_a: (for bugs during this step try to reproduce them with -fit
-off, or provide --verbose logs if the bug only occurs with -fit on)
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:95:0.00.920.941 I
-print_info: file format = GGUF V3 (latest)
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:96:0.00.920.942 I
-print_info: file type   = Q4_0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:97:0.00.920.946 I
-print_info: file size   = 6.48 GiB (4.68 BPW)
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:98:0.00.921.022 I
-llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 4050
-Laptop GPU) (0000:01:00.0) - 5080 MiB free
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:99:0.01.158.699 D
-init_tokenizer: initializing tokenizer for type 2
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:100:0.01.211.012 I load: 0
-unused tokens
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:101:0.01.211.036 D load:
-control token:      0 '<pad>' is not marked as EOG
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:216:0.01.295.611 D
-load_tensors: layer  26 assigned to device CPU, is_swa = 1
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:217:0.01.295.611 D
-load_tensors: layer  27 assigned to device CPU, is_swa = 1
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:218:0.01.295.612 D
-load_tensors: layer  28 assigned to device CPU, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:219:0.01.295.612 D
-load_tensors: layer  29 assigned to device CUDA0, is_swa = 0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:220:0.01.295.613 D
-load_tensors: layer  30 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:221:0.01.295.614 D
-load_tensors: layer  31 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:222:0.01.295.614 D
-load_tensors: layer  32 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:223:0.01.295.615 D
-load_tensors: layer  33 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:224:0.01.295.615 D
-load_tensors: layer  34 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:225:0.01.295.616 D
-load_tensors: layer  35 assigned to device CUDA0, is_swa = 0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:226:0.01.295.616 D
-load_tensors: layer  36 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:227:0.01.295.617 D
-load_tensors: layer  37 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:228:0.01.295.617 D
-load_tensors: layer  38 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:229:0.01.295.618 D
-load_tensors: layer  39 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:230:0.01.295.618 D
-load_tensors: layer  40 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:231:0.01.295.619 D
-load_tensors: layer  41 assigned to device CUDA0, is_swa = 0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:232:0.01.295.619 D
-load_tensors: layer  42 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:233:0.01.295.620 D
-load_tensors: layer  43 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:234:0.01.295.620 D
-load_tensors: layer  44 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:235:0.01.295.621 D
-load_tensors: layer  45 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:236:0.01.295.622 D
-load_tensors: layer  46 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:237:0.01.295.622 D
-load_tensors: layer  47 assigned to device CUDA0, is_swa = 0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:238:0.01.295.623 D
-load_tensors: layer  48 assigned to device CUDA0, is_swa = 0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:239:0.01.295.666 D
-create_tensor: loading tensor token_embd.weight
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:240:0.01.295.695 D
-create_tensor: loading tensor output.weight
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:241:0.01.295.699 D
-create_tensor: loading tensor token_embd.weight
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1114:0.01.330.260 D
-create_tensor: loading tensor blk.47.attn_v.v_scale
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1115:0.01.330.586 I
-load_tensors: offloading output layer to GPU
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1116:0.01.330.587 I
-load_tensors: offloading 19 repeating layers to GPU
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1117:0.01.330.588 I
-load_tensors: offloaded 20/49 layers to GPU
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1118:0.01.330.591 I
-load_tensors:        CUDA0 model buffer size =     0.00 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1119:0.01.330.591 I
-load_tensors:    CUDA_Host model buffer size =     0.00 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1120:0.01.336.400 I
-llama_context: constructing llama_context
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1121:0.01.336.410 I
-llama_context: n_seq_max             = 4
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1122:0.01.336.410 I
-llama_context: n_ctx                 = 16384
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1134:0.01.336.420 I
-llama_context: n_outputs_max_per_seq = 1
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1135:0.01.336.421 I
-llama_context: n_ctx_seq (16384) < n_ctx_train (262144) -- the full
-capacity of the model will not be utilized
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1136:0.01.336.478 D
-set_abort_callback: call
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1137:0.01.337.266 I
-llama_context:  CUDA_Host  output buffer size =     4.00 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1138:0.01.337.279 I
-llama_kv_cache_iswa: creating non-SWA KV cache, size = 16384 cells
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1139:0.01.337.430 D
-llama_kv_cache: layer   0: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1140:0.01.337.430 D
-llama_kv_cache: layer   1: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1165:0.01.337.456 D
-llama_kv_cache: layer  26: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1166:0.01.337.456 D
-llama_kv_cache: layer  27: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1167:0.01.337.457 D
-llama_kv_cache: layer  28: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1168:0.01.337.458 D
-llama_kv_cache: layer  29: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1169:0.01.337.463 D
-llama_kv_cache: layer  30: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1170:0.01.337.463 D
-llama_kv_cache: layer  31: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1171:0.01.337.463 D
-llama_kv_cache: layer  32: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1172:0.01.337.463 D
-llama_kv_cache: layer  33: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1173:0.01.337.464 D
-llama_kv_cache: layer  34: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1174:0.01.337.464 D
-llama_kv_cache: layer  35: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1175:0.01.337.465 D
-llama_kv_cache: layer  36: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1176:0.01.337.465 D
-llama_kv_cache: layer  37: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1177:0.01.337.466 D
-llama_kv_cache: layer  38: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1178:0.01.337.466 D
-llama_kv_cache: layer  39: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1179:0.01.337.466 D
-llama_kv_cache: layer  40: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1180:0.01.337.467 D
-llama_kv_cache: layer  41: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1181:0.01.337.469 D
-llama_kv_cache: layer  42: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1182:0.01.337.469 D
-llama_kv_cache: layer  43: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1183:0.01.337.470 D
-llama_kv_cache: layer  44: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1184:0.01.337.470 D
-llama_kv_cache: layer  45: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1185:0.01.337.470 D
-llama_kv_cache: layer  46: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1186:0.01.337.471 D
-llama_kv_cache: layer  47: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1187:0.01.337.472 D
-llama_kv_cache: reusing layers:
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1188:0.01.337.472 D
-llama_kv_cache: - layer   0: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1189:0.01.337.473 D
-llama_kv_cache: - layer   1: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1233:0.01.349.023 D
-llama_kv_cache: - layer  45: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1234:0.01.349.023 D
-llama_kv_cache: - layer  46: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1235:0.01.349.024 D
-llama_kv_cache: - layer  47: no reuse
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1236:0.01.349.040 I
-llama_kv_cache:        CPU KV buffer size =     0.00 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1237:0.01.349.045 I
-llama_kv_cache:      CUDA0 KV buffer size =     0.00 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1238:0.01.349.049 I
-llama_kv_cache: size =  256.00 MiB ( 16384 cells,   8 layers,  4/1 seqs),
-K (f16):  128.00 MiB, V (f16):  128.00 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1239:0.01.349.057 I
-llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 512
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1240:0.01.349.058 I
-llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 512
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1269:0.01.349.153 D
-llama_kv_cache: layer  27: dev = CPU
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1270:0.01.349.154 D
-llama_kv_cache: layer  28: dev = CPU
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1271:0.01.349.155 D
-llama_kv_cache: layer  29: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1272:0.01.349.157 D
-llama_kv_cache: layer  30: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1273:0.01.349.159 D
-llama_kv_cache: layer  31: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1274:0.01.349.160 D
-llama_kv_cache: layer  32: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1275:0.01.349.161 D
-llama_kv_cache: layer  33: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1276:0.01.349.163 D
-llama_kv_cache: layer  34: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1277:0.01.349.164 D
-llama_kv_cache: layer  35: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1278:0.01.349.165 D
-llama_kv_cache: layer  36: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1279:0.01.349.166 D
-llama_kv_cache: layer  37: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1280:0.01.349.166 D
-llama_kv_cache: layer  38: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1281:0.01.349.168 D
-llama_kv_cache: layer  39: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1282:0.01.349.169 D
-llama_kv_cache: layer  40: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1283:0.01.349.170 D
-llama_kv_cache: layer  41: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1284:0.01.349.170 D
-llama_kv_cache: layer  42: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1285:0.01.349.171 D
-llama_kv_cache: layer  43: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1286:0.01.349.172 D
-llama_kv_cache: layer  44: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1287:0.01.349.173 D
-llama_kv_cache: layer  45: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1288:0.01.349.174 D
-llama_kv_cache: layer  46: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1289:0.01.349.175 D
-llama_kv_cache: layer  47: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1290:0.01.349.175 D
-llama_kv_cache: reusing layers:
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1291:0.01.349.176 D
-llama_kv_cache: - layer   0: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1336:0.01.349.190 D
-llama_kv_cache: - layer  45: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1337:0.01.349.190 D
-llama_kv_cache: - layer  46: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1338:0.01.349.191 D
-llama_kv_cache: - layer  47: no reuse
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1339:0.01.349.192 I
-llama_kv_cache:        CPU KV buffer size =     0.00 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1340:0.01.349.193 I
-llama_kv_cache:      CUDA0 KV buffer size =     0.00 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1341:0.01.349.195 I
-llama_kv_cache: size = 1440.00 MiB (  4608 cells,  40 layers,  4/1 seqs),
-K (f16):  720.00 MiB, V (f16):  720.00 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1342:0.01.349.197 I
-llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:1343:0.01.349.198 I
-llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3337:0.01.478.955 D
-llama_graph_n_input_tensors: input tensor '
-attn_inp_kq_mask' [f16, ne = { 16384,   128,     1,     4 }] is used by
-node 'node_1459' (FLASH_ATTN_EXT)
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3338:0.01.478.956 D
-llama_graph_n_input_tensors: input tensor '
-attn_inp_kq_mask' [f16, ne = { 16384,   128,     1,     4 }] is used by
-node 'node_1704' (FLASH_ATTN_EXT)
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3339:0.01.478.958 D
-llama_graph_n_input_tensors: input tensor '
-attn_inp_kq_mask' [f16, ne = { 16384,   128,     1,     4 }] is used by
-node 'node_1949' (FLASH_ATTN_EXT)
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3340:0.01.479.621 I
-sched_reserve:      CUDA0 compute buffer size =   154.01 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3341:0.01.479.622 I
-sched_reserve:  CUDA_Host compute buffer size =    50.85 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3342:0.01.479.638 I
-sched_reserve: graph (pp bs=512, tg bs=4): nodes = 1973 / 1973, splits =
-470 / 114, input objects = 4 / 4, input tensors = 13 / 13
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3343:0.01.479.639 I
-sched_reserve: reserve took 130.43 ms, sched copies = 1
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3344:0.01.480.001 I
-common_memory_breakdown_print: | memory breakdown [MiB]          | total
-free    self   model   context   compute    unaccounted |
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3345:0.01.480.002 I
-common_memory_breakdown_print: |   - CUDA0 (RTX 4050 Laptop GPU) |  6140 =
-5080 + (3933 =  3111 +     668 +     154) +       -2872 |
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3346:0.01.480.003 I
-common_memory_breakdown_print: |   - Host                        |
-        5392 =  4314 +    1028 +      50                |
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3347:0.01.615.256 I
-common_params_fit_impl: projected to use 3933 MiB of device memory vs.
-5080 MiB of free device memory
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3348:0.01.615.265 I
-common_params_fit_impl: cannot meet free memory target of 1350 MiB, need
-to reduce device memory by 203 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3407:0.01.700.300 I
-print_info: file format = GGUF V3 (latest)
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3408:0.01.700.301 I
-print_info: file type   = Q4_0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3409:0.01.700.304 I
-print_info: file size   = 6.48 GiB (4.68 BPW)
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3410:0.01.700.366 I
-llama_prepare_model_devices: using device CUDA0 (NVIDIA GeForce RTX 4050
-Laptop GPU) (0000:01:00.0) - 5080 MiB free
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3411:0.01.948.010 D
-init_tokenizer: initializing tokenizer for type 2
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3412:0.01.999.777 I load:
-0 unused tokens
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3413:0.01.999.788 D load:
-control token:      0 '<pad>' is not marked as EOG
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3528:0.02.085.045 D
-load_tensors: layer  26 assigned to device CPU, is_swa = 1
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3529:0.02.085.046 D
-load_tensors: layer  27 assigned to device CPU, is_swa = 1
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3530:0.02.085.047 D
-load_tensors: layer  28 assigned to device CPU, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3531:0.02.085.047 D
-load_tensors: layer  29 assigned to device CUDA0, is_swa = 0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3532:0.02.085.048 D
-load_tensors: layer  30 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3533:0.02.085.048 D
-load_tensors: layer  31 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3534:0.02.085.049 D
-load_tensors: layer  32 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3535:0.02.085.049 D
-load_tensors: layer  33 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3536:0.02.085.050 D
-load_tensors: layer  34 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3537:0.02.085.051 D
-load_tensors: layer  35 assigned to device CUDA0, is_swa = 0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3538:0.02.085.051 D
-load_tensors: layer  36 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3539:0.02.085.052 D
-load_tensors: layer  37 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3540:0.02.085.052 D
-load_tensors: layer  38 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3541:0.02.085.052 D
-load_tensors: layer  39 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3542:0.02.085.053 D
-load_tensors: layer  40 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3543:0.02.085.053 D
-load_tensors: layer  41 assigned to device CUDA0, is_swa = 0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3544:0.02.085.054 D
-load_tensors: layer  42 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3545:0.02.085.054 D
-load_tensors: layer  43 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3546:0.02.085.055 D
-load_tensors: layer  44 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3547:0.02.085.056 D
-load_tensors: layer  45 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3548:0.02.085.056 D
-load_tensors: layer  46 assigned to device CUDA0, is_swa = 1
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3549:0.02.085.057 D
-load_tensors: layer  47 assigned to device CUDA0, is_swa = 0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3550:0.02.085.057 D
-load_tensors: layer  48 assigned to device CUDA0, is_swa = 0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3551:0.02.085.130 D
-create_tensor: loading tensor token_embd.weight
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3552:0.02.085.158 D
-create_tensor: loading tensor output.weight
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:3553:0.02.085.162 D
-create_tensor: loading tensor token_embd.weight
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4424:0.02.118.942 D
-create_tensor: loading tensor blk.46.attn_v.v_scale
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4425:0.02.118.948 D
-create_tensor: loading tensor blk.47.attn_k.k_scale
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4426:0.02.118.954 D
-create_tensor: loading tensor blk.47.attn_v.v_scale
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4427:0.02.119.119 D
-done_getting_tensors: tensor 'token_embd.weight' (q6_K) (and 406 others)
-cannot be used with preferred buffer type CUDA_Host, using CPU instead
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4428:0.02.763.517 I
-load_tensors: offloading output layer to GPU
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4429:0.02.763.522 I
-load_tensors: offloading 19 repeating layers to GPU
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4430:0.02.763.523 I
-load_tensors: offloaded 20/49 layers to GPU
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4431:0.02.763.527 I
-load_tensors:   CPU_Mapped model buffer size =   907.77 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4432:0.02.763.529 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4433:0.02.763.530 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4434:0.02.763.531 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4435:0.02.763.531 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4436:0.02.763.532 I
-load_tensors:   CPU_Mapped model buffer size =   129.79 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4437:0.02.763.532 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4438:0.02.763.533 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4439:0.02.763.534 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4440:0.02.763.534 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4441:0.02.763.535 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4442:0.02.763.535 I
-load_tensors:   CPU_Mapped model buffer size =   129.79 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4443:0.02.763.536 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4444:0.02.763.537 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4445:0.02.763.537 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4446:0.02.763.538 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4447:0.02.763.539 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4448:0.02.763.539 I
-load_tensors:   CPU_Mapped model buffer size =   129.79 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4449:0.02.763.540 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4450:0.02.763.540 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4451:0.02.763.541 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4452:0.02.763.541 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4453:0.02.763.542 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4454:0.02.763.543 I
-load_tensors:   CPU_Mapped model buffer size =   129.79 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4455:0.02.763.543 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4456:0.02.763.544 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4457:0.02.763.545 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4458:0.02.763.545 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4459:0.02.763.546 I
-load_tensors:   CPU_Mapped model buffer size =   120.29 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4460:0.02.763.547 I
-load_tensors:   CPU_Mapped model buffer size =     0.03 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4461:0.02.763.547 I
-load_tensors:        CUDA0 model buffer size =  3111.12 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4462:0.02.763.605 D srv
-    notify: notifying SSE clients about event 'status_change' for model
-'google/gemma-4-12B-it-qat-q4_0-gguf': {"model":"google/gemma-4-12B-it-qat-
-q4_0-gguf","event":"status_change","data":{"progress":{"stages":["text_mode
-l","mmproj_model"],"current":"text_model","value":0.0},"status":"loading"}}
+PS C:\Users\ratul> $Body = @{
+>>     model = "google/gemma-4-12B-it-qat-q4_0-gguf"
+>>     messages = @(
+>>         @{
+>>             role = "user"
+>>             content = "Explain how a transformer neural network works. Cover self-attention, query, key, value, and feed-forward layers."
+>>         }
+>>     )
+>>     temperature = 0.1
+>>     max_tokens = 600
+>> } | ConvertTo-Json -Depth 5
+PS C:\Users\ratul>
+PS C:\Users\ratul> $Response = Invoke-RestMethod `
+>>     -Uri "http://127.0.0.1:8080/v1/chat/completions" `
+>>     -Method Post `
+>>     -ContentType "application/json" `
+>>     -Body $Body
+PS C:\Users\ratul>
+PS C:\Users\ratul> $Response.choices[0].message.content
+<|channel>thought
+<channel|>To understand a Transformer, it helps to think of it as a sophisticated **pattern-matching engine**. Unlike older models (like RNNs) that process words one by one in a sequence, a Transformer looks at an entire sentence simultaneously.
 
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4463:0.03.042.838 D srv
-    notify: notifying SSE clients about event 'status_change' for model
-'google/gemma-4-12B-it-qat-q4_0-gguf': {"model":"google/gemma-4-12B-it-qat-
-q4_0-gguf","event":"status_change","data":{"progress":{"stages":["text_mode
-l","mmproj_model"],"current":"text_model","value":0.6870630979537964},"stat
-us":"loading"}}
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4464:0.03.244.013 D srv
-    notify: notifying SSE clients about event 'status_change' for model
-'google/gemma-4-12B-it-qat-q4_0-gguf': {"model":"google/gemma-4-12B-it-qat-
-q4_0-gguf","event":"status_change","data":{"progress":{"stages":["text_mode
-l","mmproj_model"],"current":"text_model","value":0.7565591335296631},"stat
-us":"loading"}}
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4486:0.03.931.796 I
-llama_context: n_outputs_max_per_seq = 1
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4487:0.03.931.797 I
-llama_context: n_ctx_seq (16384) < n_ctx_train (262144) -- the full
-capacity of the model will not be utilized
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4488:0.03.931.862 D
-set_abort_callback: call
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4489:0.03.932.683 I
-llama_context:  CUDA_Host  output buffer size =     4.00 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4490:0.03.932.687 I
-llama_kv_cache_iswa: creating non-SWA KV cache, size = 16384 cells
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4491:0.03.932.840 D
-llama_kv_cache: layer   0: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4492:0.03.932.841 D
-llama_kv_cache: layer   1: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4517:0.03.932.866 D
-llama_kv_cache: layer  26: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4518:0.03.932.866 D
-llama_kv_cache: layer  27: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4519:0.03.932.867 D
-llama_kv_cache: layer  28: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4520:0.03.932.868 D
-llama_kv_cache: layer  29: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4521:0.03.932.874 D
-llama_kv_cache: layer  30: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4522:0.03.932.874 D
-llama_kv_cache: layer  31: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4523:0.03.932.874 D
-llama_kv_cache: layer  32: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4524:0.03.932.875 D
-llama_kv_cache: layer  33: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4525:0.03.932.875 D
-llama_kv_cache: layer  34: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4526:0.03.932.876 D
-llama_kv_cache: layer  35: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4527:0.03.932.877 D
-llama_kv_cache: layer  36: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4528:0.03.932.877 D
-llama_kv_cache: layer  37: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4529:0.03.932.878 D
-llama_kv_cache: layer  38: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4530:0.03.932.878 D
-llama_kv_cache: layer  39: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4531:0.03.932.878 D
-llama_kv_cache: layer  40: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4532:0.03.932.879 D
-llama_kv_cache: layer  41: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4533:0.03.932.882 D
-llama_kv_cache: layer  42: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4534:0.03.932.883 D
-llama_kv_cache: layer  43: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4535:0.03.932.883 D
-llama_kv_cache: layer  44: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4536:0.03.932.883 D
-llama_kv_cache: layer  45: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4537:0.03.932.884 D
-llama_kv_cache: layer  46: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4538:0.03.932.884 D
-llama_kv_cache: layer  47: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4539:0.03.932.887 D
-llama_kv_cache: reusing layers:
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4540:0.03.932.887 D
-llama_kv_cache: - layer   0: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4541:0.03.932.888 D
-llama_kv_cache: - layer   1: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4585:0.03.932.902 D
-llama_kv_cache: - layer  45: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4586:0.03.932.902 D
-llama_kv_cache: - layer  46: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4587:0.03.932.903 D
-llama_kv_cache: - layer  47: no reuse
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4588:0.03.944.265 I
-llama_kv_cache:        CPU KV buffer size =   128.00 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4589:0.03.949.210 I
-llama_kv_cache:      CUDA0 KV buffer size =   128.00 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4590:0.03.949.224 I
-llama_kv_cache: size =  256.00 MiB ( 16384 cells,   8 layers,  4/1 seqs),
-K (f16):  128.00 MiB, V (f16):  128.00 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4591:0.03.949.230 I
-llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 512
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4592:0.03.949.231 I
-llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 512
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4621:0.03.949.349 D
-llama_kv_cache: layer  27: dev = CPU
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4622:0.03.949.349 D
-llama_kv_cache: layer  28: dev = CPU
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4623:0.03.949.350 D
-llama_kv_cache: layer  29: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4624:0.03.949.352 D
-llama_kv_cache: layer  30: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4625:0.03.949.355 D
-llama_kv_cache: layer  31: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4626:0.03.949.358 D
-llama_kv_cache: layer  32: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4627:0.03.949.360 D
-llama_kv_cache: layer  33: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4628:0.03.949.362 D
-llama_kv_cache: layer  34: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4629:0.03.949.363 D
-llama_kv_cache: layer  35: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4630:0.03.949.363 D
-llama_kv_cache: layer  36: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4631:0.03.949.364 D
-llama_kv_cache: layer  37: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4632:0.03.949.366 D
-llama_kv_cache: layer  38: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4633:0.03.949.367 D
-llama_kv_cache: layer  39: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4634:0.03.949.368 D
-llama_kv_cache: layer  40: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4635:0.03.949.369 D
-llama_kv_cache: layer  41: filtered
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4636:0.03.949.369 D
-llama_kv_cache: layer  42: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4637:0.03.949.370 D
-llama_kv_cache: layer  43: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4638:0.03.949.371 D
-llama_kv_cache: layer  44: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4639:0.03.949.372 D
-llama_kv_cache: layer  45: dev = CUDA0
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4640:0.03.949.373 D
-llama_kv_cache: layer  46: dev = CUDA0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4641:0.03.949.374 D
-llama_kv_cache: layer  47: filtered
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4642:0.03.949.374 D
-llama_kv_cache: reusing layers:
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4643:0.03.949.375 D
-llama_kv_cache: - layer   0: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4688:0.03.949.389 D
-llama_kv_cache: - layer  45: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4689:0.03.949.390 D
-llama_kv_cache: - layer  46: no reuse
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4690:0.03.949.390 D
-llama_kv_cache: - layer  47: no reuse
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4691:0.04.027.160 I
-llama_kv_cache:        CPU KV buffer size =   900.00 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4692:0.04.044.902 I
-llama_kv_cache:      CUDA0 KV buffer size =   540.00 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4693:0.04.044.915 I
-llama_kv_cache: size = 1440.00 MiB (  4608 cells,  40 layers,  4/1 seqs),
-K (f16):  720.00 MiB, V (f16):  720.00 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4694:0.04.044.923 I
-llama_kv_cache: n_rot_k = 0, n_embd_head_k_all = 256
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:4695:0.04.044.923 I
-llama_kv_cache: n_rot_v = 0, n_embd_head_k_all = 256
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6689:0.04.135.468 D
-llama_graph_n_input_tensors: input tensor '
-attn_inp_kq_mask' [f16, ne = { 16384,   128,     1,     4 }] is used by
-node 'node_1459' (FLASH_ATTN_EXT)
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6690:0.04.135.470 D
-llama_graph_n_input_tensors: input tensor '
-attn_inp_kq_mask' [f16, ne = { 16384,   128,     1,     4 }] is used by
-node 'node_1704' (FLASH_ATTN_EXT)
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6691:0.04.135.471 D
-llama_graph_n_input_tensors: input tensor '
-attn_inp_kq_mask' [f16, ne = { 16384,   128,     1,     4 }] is used by
-node 'node_1949' (FLASH_ATTN_EXT)
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6692:0.04.136.386 I
-sched_reserve:      CUDA0 compute buffer size =   154.01 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6693:0.04.136.387 I
-sched_reserve:  CUDA_Host compute buffer size =    50.85 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6694:0.04.136.391 I
-sched_reserve: graph (pp bs=512, tg bs=4): nodes = 1973 / 1973, splits =
-470 / 114, input objects = 4 / 4, input tensors = 13 / 13
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6695:0.04.136.393 I
-sched_reserve: reserve took 91.45 ms, sched copies = 1
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6696:0.04.136.617 I cmn
-      init: llama threadpool init, n_threads = 8
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6764:0.04.768.484 I
-load_hparams: metadata size:      0.00 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6765:0.04.859.889 D srv
-    notify: notifying SSE clients about event 'status_change' for model
-'google/gemma-4-12B-it-qat-q4_0-gguf': {"model":"google/gemma-4-12B-it-qat-
-q4_0-gguf","event":"status_change","data":{"progress":{"stages":["text_mode
-l","mmproj_model"],"current":"mmproj_model","value":1.0},"status":"loading"
-}}
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6766:0.04.859.907 D
-load_tensors: loaded 3 tensors from D:\AI-Workbench\cache\huggingface\hub\m
-odels--google--gemma-4-12B-it-qat-q4_0-gguf\snapshots\29d097773436b69ff9fea
-fd636ab4cf873786537\mmproj-gemma-4-12b-it-qat-q4_0.gguf
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6767:0.04.863.413 I
-mtmd_backends: using CUDA0 backend
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6768:0.04.865.283 I
-get_dummy_batch: warmup with image size = 816 x 816
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6769:0.04.866.756 I
-reserve_compute_meta: graph splits = 1, nodes = 21
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6770:0.04.866.773 I
-warmup: flash attention is enabled
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6771:0.04.871.086 I
-get_dummy_batch: warmup with audio size = 3000
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6772:0.04.874.977 I
-reserve_compute_meta: graph splits = 1, nodes = 4
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6773:0.04.874.987 I
-warmup: flash attention is enabled
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6774:0.04.875.749 I
-mtmd_context:      CUDA0 compute buffer size =    58.59 MiB
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6775:0.04.875.754 I
-mtmd_context:        CPU compute buffer size =     7.62 MiB
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6776:0.04.875.760 W
-init_audio: audio input is in experimental stage and may have reduced
-quality:
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6777:
-https://github.com/ggml-org/llama.cpp/discussions/13759
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6778:0.04.875.774 I srv
-load_model: loaded multimodal model, 'D:\AI-Workbench\cache\huggingface\hub
-\models--google--gemma-4-12B-it-qat-q4_0-gguf\snapshots\29d097773436b69ff9f
-eafd636ab4cf873786537\mmproj-gemma-4-12b-it-qat-q4_0.gguf'
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6807:0.05.072.397 I srv
-      init: init: chat template, thinking = 0
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6808:0.05.072.423 I srv
-      init: preserve_reasoning kwarg: not supported by template
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6809:0.05.072.456 I srv
-server_run_i: model loaded
-> D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6810:0.05.072.561 D srv
-    notify: notifying SSE clients about event 'status_change' for model
-'google/gemma-4-12B-it-qat-q4_0-gguf': {"model":"google/gemma-4-12B-it-qat-
-q4_0-gguf","event":"status_change","data":{"info":{"id":"google/gemma-4-12B
--it-qat-q4_0-gguf","aliases":["google/gemma-4-12B-it-qat-q4_0-gguf"],"tags"
-:[],"object":"model","architecture":{"input_modalities":["text","image","au
-dio","video"],"output_modalities":["text"]},"created":1796669151,"owned_by"
-:"llamacpp","meta":{"vocab_type":2,"n_vocab":262144,"n_ctx":16384,"n_ctx_tr
-ain":262144,"n_embd":3840,"n_params":11907350576,"size":6960054464,"ftype":
-"Q4_0"}},"memory":{"n_ctx":16384,"devices":[{"kind":"device","name":"CUDA0"
-,"model":3262246272,"context":700448768,"compute":161486848,"total":6438780
-928,"free":560865280},{"kind":"host","name":"Host","model":4523588724,"cont
-ext":1077936128,"compute":53317664}]},"status":"loaded"}}
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6811:0.05.072.585 I srv
-server_on_li: listening on http://127.0.0.1:8080
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6812:0.05.072.656 D que
-start_loop: processing new tasks
-  D:\AI-Workbench\logs\gemma-gpu-diagnostic.txt:6813:0.05.072.658 D que
-start_loop: update slots
+Here is the step-by-step breakdown of how it works.
 
+---
 
+### 1. The Core Concept: Self-Attention
+The "magic" of the Transformer is **Self-Attention**. This mechanism allows the model to understand the context of a word by looking at all other words in the same sentence.
+
+**Example:** *"The animal didn't cross the street because **it** was too tired."*
+When the model processes the word **"it,"** self-attention allows it to "attend" to the word **"animal"** more heavily than "street." It creates a mathematical representation of "it" that includes the meaning of "animal."
+
+---
+
+### 2. The Mechanics: Query, Key, and Value (Q, K, V)
+To calculate this attention mathematically, the Transformer treats every word as if it were a searchable database entry. Each word is converted into three different vectors:
+
+*   **Query ($Q$):** What am I looking for? (The current word asking for context).
+*   **Key ($K$):** What do I contain? (A label of what this word offers to the sentence).
+*   **Value ($V$):** What information do I actually hold? (The content of the word).
+
+**How they work together:**
+1.  The model takes the **Query** of word A and calculates a "score" against the **Keys** of every other word in the sentence (using a dot product).
+2.  A high score means the words are highly relevant to each other.
+3.  These scores are turned into probabilities (using *Softmax*).
+4.  The model then multiplies these probabilities by the **Values** of the words.
+5.  The result is a weighted sum: the final representation of word A is now a mix of its own value plus the values of all other relevant words.
+
+---
+
+### 3. Multi-Head Attention
+The Transformer doesn't do this just once. It uses **Multi-Head Attention**.
+
+Imagine three people reading the same sentence: one focuses on grammar, one on the subject of the sentence, and one on the emotional tone. By having multiple "heads," the Transformer can simultaneously track different types of relationships (e.g., "Who did what?" vs. "Where did it happen?").
+
+---
+
+### 4. The Feed-Forward Network (FFN)
+After the self-attention layer has finished "mixing" the information from all the words, the data passes into a **Feed-Forward Network**.
+
+While Attention is about **relationships** (how words relate to
 PS C:\Users\ratul>
